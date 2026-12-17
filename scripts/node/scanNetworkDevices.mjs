@@ -3,7 +3,7 @@
 import { DeviceDetection } from "apollox";
 import { writeFile } from "fs/promises";
 
-const SCAN_FILE = `${process.env.HOME}/.tcd/scan.json`;
+const SCAN_FILE = `${process.env.HOME}/.phobos-dev/scan.json`;
 
 // devices found so far, so the user can stop the scan at any time and still
 // get what was already listed
@@ -24,7 +24,7 @@ async function finish(nets) {
     // after our own writes (the parent's clear may race with them)
     process.stdout.write("\r\x1b[J");
 
-    // save the nets as json at the /home/user/.tcd/scan.json
+    // save the nets as json at the /home/user/.phobos-dev/scan.json
     await writeFile(SCAN_FILE, JSON.stringify(nets, null, 2));
 
     // the discovery sockets/timers may still be alive if the user stopped it

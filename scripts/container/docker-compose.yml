@@ -6,8 +6,8 @@ services:
       context: ../
       dockerfile: container/Containerfile.xonsh
       args:
-        - BRANCH=${__TCD_BRANCH}
-    image: pergamos/xonsh:${__TCD_BRANCH}
+        - BRANCH=${__PDEV_BRANCH}
+    image: pergamos/xonsh:${__PDEV_BRANCH}
 
 
   tasks:
@@ -15,9 +15,9 @@ services:
       context: ../
       dockerfile: container/Containerfile.tasks
       args:
-        - BRANCH=${__TCD_BRANCH}
+        - BRANCH=${__PDEV_BRANCH}
         - REPO=gaiaBuildSystem/vscode-phobos-templates
-    image: pergamos/torizon-dev-tasks:${__TCD_BRANCH}
+    image: pergamos/torizon-dev-tasks:${__PDEV_BRANCH}
 
 
   xonsh-wrapper:
@@ -25,8 +25,8 @@ services:
       context: ../
       dockerfile: container/Containerfile.wrapper
       args:
-        - BRANCH=${__TCD_BRANCH}
-    image: pergamos/xonsh-wrapper:${__TCD_BRANCH}
+        - BRANCH=${__PDEV_BRANCH}
+    image: pergamos/xonsh-wrapper:${__PDEV_BRANCH}
 
 
   torizon-dev:
@@ -34,33 +34,33 @@ services:
       context: ../
       dockerfile: container/Containerfile.dev
       args:
-        - BRANCH=${__TCD_BRANCH}
-        - UID=${__TCD_UUID}
-    image: pergamos/torizon-dev:${__TCD_BRANCH}
+        - BRANCH=${__PDEV_BRANCH}
+        - UID=${__PDEV_UUID}
+    image: pergamos/torizon-dev:${__PDEV_BRANCH}
     privileged: true
     network_mode: host
     environment:
       - APOLLOX_TEMPLATES_GIT_REPO=https://github.com/gaiaBuildSystem/vscode-phobos-templates.git
-      - APOLLOX_TEMPLATES_GIT_REPO_BRANCH=${__TCD_BRANCH}
+      - APOLLOX_TEMPLATES_GIT_REPO_BRANCH=${__PDEV_BRANCH}
       #- APOLLOX_TEMPLATES_GIT_TAG=
       - WSL_DISTRO_NAME=${WSL_DISTRO_NAME}
       - APOLLOX_CONTAINER=1
-      - UUID=${__TCD_UUID}
-      - DGID=${__TCD_DGID}
+      - UUID=${__PDEV_UUID}
+      - DGID=${__PDEV_DGID}
       - UUSER=${USER}
       - APOLLOX_WORKSPACE=${PWD}
       - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
-      - /run/user/${__TCD_UUID}:/run/user/${__TCD_UUID}
+      - /run/user/${__PDEV_UUID}:/run/user/${__PDEV_UUID}
       - /mnt:/mnt
       - /var/run/docker.sock:/var/run/docker.sock
       - /var/run/dbus:/var/run/dbus
       - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket
-      - ${HOME}/.tcd/:/home/torizon/.tcd/
+      - ${HOME}/.phobos-dev/:/home/torizon/.phobos-dev/
       - ${PWD}:/workspace
       - ${PWD}:${PWD}
-    container_name: torizon-dev-${__TCD_SHA_DIR}
+    container_name: phobos-dev-${__PDEV_SHA_DIR}
     stdin_open: true
     tty: true
     pid: host

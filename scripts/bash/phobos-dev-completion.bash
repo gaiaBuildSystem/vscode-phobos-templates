@@ -186,14 +186,14 @@ _shtab_zygote_xsh() {
   COMPREPLY=()
 
   ### NON GENERATED CODE ###
-  # torizon-dev wrapper only: `--clean [--yes|-y]`
+  # phobos-dev wrapper only: `--clean [--yes|-y]`
   if [[ "${COMP_WORDS[1]-}" == "--clean" || "${COMP_WORDS[1]-}" == "-c" ]]; then
     if [[ $COMP_CWORD -eq 2 ]]; then
       COMPREPLY=( $(compgen -W "--yes -y" -- "${completing_word}") )
     fi
     return 0
   fi
-  # torizon-dev wrapper only: `--update` takes no further arguments
+  # phobos-dev wrapper only: `--update` takes no further arguments
   if [[ "${COMP_WORDS[1]-}" == "--update" || "${COMP_WORDS[1]-}" == "-u" ]]; then
     return 0
   fi
@@ -256,4 +256,4 @@ _shtab_zygote_xsh() {
   return 0
 }
 
-complete -o filenames -F _shtab_zygote_xsh torizon-dev
+complete -o filenames -F _shtab_zygote_xsh phobos-dev

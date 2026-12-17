@@ -12,9 +12,11 @@
 
 # use the xonsh environment to update the OS environment
 $UPDATE_OS_ENVIRON = True
-# Only show the full stack trace if TDC_DEBUG_STACK is set to true
+# Only show the full stack trace if PDEV_DEBUG_STACK is set to true
+# (the legacy TDC_DEBUG_STACK name is still honored)
+_PDEV_DEBUG_STACK = str(${...}.get("PDEV_DEBUG_STACK", "false")).lower() in ("true", "1")
 _TDC_DEBUG_STACK = str(${...}.get("TDC_DEBUG_STACK", "false")).lower() in ("true", "1")
-$XONSH_SHOW_TRACEBACK = _TDC_DEBUG_STACK
+$XONSH_SHOW_TRACEBACK = _PDEV_DEBUG_STACK or _TDC_DEBUG_STACK
 # always return if a cmd fails
 $XONSH_SUBPROC_CMD_RAISE_ERROR = True
 
@@ -70,11 +72,11 @@ print("")
 
 _connected_devs = None
 
-if os.path.exists(f"{os.environ['HOME']}/.tcd/connected.json"):
-    with open(f"{os.environ['HOME']}/.tcd/connected.json", "r") as f:
+if os.path.exists(f"{os.environ['HOME']}/.phobos-dev/connected.json"):
+    with open(f"{os.environ['HOME']}/.phobos-dev/connected.json", "r") as f:
         _connected_devs = json.load(f)
 
-with open(f"{os.environ['HOME']}/.tcd/scan.json", "r") as f:
+with open(f"{os.environ['HOME']}/.phobos-dev/scan.json", "r") as f:
     _net = json.load(f)
 
 # get the reference
@@ -155,7 +157,7 @@ except e:
         Error.EUNKNOWN
     )
 
-with open(f"{os.environ['HOME']}/.tcd/connected.json", "r") as f:
+with open(f"{os.environ['HOME']}/.phobos-dev/connected.json", "r") as f:
     _connected_devs = json.load(f)
 
 _dev = None

@@ -157,7 +157,7 @@ try:
 
 except Exception as e:
     if "TASKS_DEBUG" in os.environ or \
-        os.environ.get("TDC_DEBUG_STACK", "false").lower() in ("true", "1"):
+        os.environ.get("PDEV_DEBUG_STACK", os.environ.get("TDC_DEBUG_STACK", "false")).lower() in ("true", "1"):
         traceback.print_exc()
 
     if isinstance(e, ReferenceError):

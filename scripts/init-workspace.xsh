@@ -13,9 +13,11 @@
 
 # use the xonsh environment to update the OS environment
 $UPDATE_OS_ENVIRON = True
-# Only show the full stack trace if TDC_DEBUG_STACK is set to true
+# Only show the full stack trace if PDEV_DEBUG_STACK is set to true
+# (the legacy TDC_DEBUG_STACK name is still honored)
+_PDEV_DEBUG_STACK = str(${...}.get("PDEV_DEBUG_STACK", "false")).lower() in ("true", "1")
 _TDC_DEBUG_STACK = str(${...}.get("TDC_DEBUG_STACK", "false")).lower() in ("true", "1")
-$XONSH_SHOW_TRACEBACK = _TDC_DEBUG_STACK
+$XONSH_SHOW_TRACEBACK = _PDEV_DEBUG_STACK or _TDC_DEBUG_STACK
 # always return if a cmd fails
 $XONSH_SUBPROC_CMD_RAISE_ERROR = True
 
@@ -45,7 +47,7 @@ print("⚒️ :: INITIALIZING WORKSPACE :: ⚒️")
 print("")
 
 # check if we have a target device set
-if not os.path.exists(f"{os.environ['HOME']}/.tcd/target.json"):
+if not os.path.exists(f"{os.environ['HOME']}/.phobos-dev/target.json"):
     Error_Out(
         "❌ :: No target device set :: ❌",
         Error.ENOFOUND
@@ -115,7 +117,7 @@ print("")
 with open(f"./.vscode/settings.json", "r") as f:
     _settings = json.load(f)
 
-with open(f"{os.environ['HOME']}/.tcd/target.json", "r") as f:
+with open(f"{os.environ['HOME']}/.phobos-dev/target.json", "r") as f:
     _target_device = json.load(f)
 
 _rc_prefix = None

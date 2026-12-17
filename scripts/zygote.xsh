@@ -5,14 +5,16 @@
 # SPDX-License-Identifier: MIT
 
 ##
-# This script is used to initialize the Torizon development environment.
+# This script is used to initialize the Phobos development environment.
 ##
 
 # use the xonsh environment to update the OS environment
 $UPDATE_OS_ENVIRON = True
-# Only show the full stack trace if TDC_DEBUG_STACK is set to true
+# Only show the full stack trace if PDEV_DEBUG_STACK is set to true
+# (the legacy TDC_DEBUG_STACK name is still honored)
+_PDEV_DEBUG_STACK = str(${...}.get("PDEV_DEBUG_STACK", "false")).lower() in ("true", "1")
 _TDC_DEBUG_STACK = str(${...}.get("TDC_DEBUG_STACK", "false")).lower() in ("true", "1")
-$XONSH_SHOW_TRACEBACK = _TDC_DEBUG_STACK
+$XONSH_SHOW_TRACEBACK = _PDEV_DEBUG_STACK or _TDC_DEBUG_STACK
 # always return if a cmd fails
 $XONSH_SUBPROC_CMD_RAISE_ERROR = True
 
@@ -34,8 +36,8 @@ $SCRIPT_PATH = os.path.dirname(os.path.realpath(__file__))
 $TORIZON_TEMPLATES_NON_VSCODE = "true"
 
 
-# make sure we have the $HOME/.tcd directory
-mkdir -p $HOME/.tcd
+# make sure we have the $HOME/.phobos-dev directory
+mkdir -p $HOME/.phobos-dev
 
 
 def __node_scan():
@@ -45,8 +47,8 @@ def __node_scan():
 
 
 def _scan_list(args):
-    if os.path.exists(f"{os.environ['HOME']}/.tcd/scan.json"):
-        with open(f"{os.environ['HOME']}/.tcd/scan.json", "r") as f:
+    if os.path.exists(f"{os.environ['HOME']}/.phobos-dev/scan.json"):
+        with open(f"{os.environ['HOME']}/.phobos-dev/scan.json", "r") as f:
             nets = json.load(f)
 
         # aesthetic
@@ -83,8 +85,8 @@ def _scan(args):
     _scan_list(args)
 
 
-def __load_tcd_list(name):
-    _path = f"{os.environ['HOME']}/.tcd/{name}"
+def __load_pdev_list(name):
+    _path = f"{os.environ['HOME']}/.phobos-dev/{name}"
 
     if os.path.exists(_path):
         with open(_path, "r") as f:
@@ -124,7 +126,7 @@ def __resolve_index(args, entries, list_func, action):
 
 
 def _connect(args):
-    nets = __load_tcd_list("scan.json")
+    nets = __load_pdev_list("scan.json")
 
     if len(nets) == 0:
         Error_Out(
@@ -258,7 +260,7 @@ def _new_cli(args):
 
 
 def _connected_remove(args):
-    connects = __load_tcd_list("connected.json")
+    connects = __load_pdev_list("connected.json")
 
     if len(connects) == 0:
         Error_Out(
@@ -270,7 +272,7 @@ def _connected_remove(args):
 
     _removed = connects.pop(args.id)
 
-    with open(f"{os.environ['HOME']}/.tcd/connected.json", "w") as f:
+    with open(f"{os.environ['HOME']}/.phobos-dev/connected.json", "w") as f:
         json.dump(connects, f)
 
     print("🗑️  :: DEVICE REMOVED :: 🗑️")
@@ -280,7 +282,7 @@ def _connected_remove(args):
     _target = __get_target()
 
     if _target is not None and _target.get("Ip") == _removed["Ip"]:
-        os.remove(f"{os.environ['HOME']}/.tcd/target.json")
+        os.remove(f"{os.environ['HOME']}/.phobos-dev/target.json")
         print("\t 🎯 it was the target device, target unset")
 
     print("")
@@ -293,12 +295,12 @@ def _connected_list(args):
     connects = None
     target = None
 
-    if os.path.exists(f"{os.environ['HOME']}/.tcd/connected.json"):
-        with open(f"{os.environ['HOME']}/.tcd/connected.json", "r") as f:
+    if os.path.exists(f"{os.environ['HOME']}/.phobos-dev/connected.json"):
+        with open(f"{os.environ['HOME']}/.phobos-dev/connected.json", "r") as f:
             connects = json.load(f)
 
-    if os.path.exists(f"{os.environ['HOME']}/.tcd/target.json"):
-        with open(f"{os.environ['HOME']}/.tcd/target.json", "r") as f:
+    if os.path.exists(f"{os.environ['HOME']}/.phobos-dev/target.json"):
+        with open(f"{os.environ['HOME']}/.phobos-dev/target.json", "r") as f:
             target = json.load(f)
 
     if connects is not None and len(connects) > 0:
@@ -341,8 +343,8 @@ def _connected_list(args):
 def _target_get(args):
     target = None
 
-    if os.path.exists(f"{os.environ['HOME']}/.tcd/target.json"):
-        with open(f"{os.environ['HOME']}/.tcd/target.json", "r") as f:
+    if os.path.exists(f"{os.environ['HOME']}/.phobos-dev/target.json"):
+        with open(f"{os.environ['HOME']}/.phobos-dev/target.json", "r") as f:
             target = json.load(f)
 
     if target is not None:
@@ -362,7 +364,7 @@ def _target_get(args):
 
 
 def _target_set(args):
-    connects = __load_tcd_list("connected.json")
+    connects = __load_pdev_list("connected.json")
 
     if len(connects) == 0:
         Error_Out(
@@ -373,7 +375,7 @@ def _target_set(args):
     _id = __resolve_index(args, connects, _connected_list, "set as target")
     _target = connects[_id]
 
-    with open(f"{os.environ['HOME']}/.tcd/target.json", "w") as f:
+    with open(f"{os.environ['HOME']}/.phobos-dev/target.json", "w") as f:
         json.dump(_target, f)
 
     print("🎯 :: TARGET DEVICE SET :: 🎯")
@@ -384,8 +386,8 @@ def _target_set(args):
 def __get_target():
     target = None
 
-    if os.path.exists(f"{os.environ['HOME']}/.tcd/target.json"):
-        with open(f"{os.environ['HOME']}/.tcd/target.json", "r") as f:
+    if os.path.exists(f"{os.environ['HOME']}/.phobos-dev/target.json"):
+        with open(f"{os.environ['HOME']}/.phobos-dev/target.json", "r") as f:
             target = json.load(f)
 
     return target
@@ -430,7 +432,7 @@ def _target_command(args):
         )
 
     _cmd = list(args.cmd)
-    # allow the `torizon-dev target command -- <cmd>` form
+    # allow the `phobos-dev target command -- <cmd>` form
     if len(_cmd) > 0 and _cmd[0] == "--":
         _cmd = _cmd[1:]
 
@@ -780,11 +782,12 @@ connect_scan_cli.add_argument(
 )
 connect_scan_cli.add_argument(
     "--password", "-p",
-    help="Password of the device user (defaults to the TCD_DEVICE_PASSWORD " \
+    help="Password of the device user (defaults to the PDEV_DEVICE_PASSWORD " \
          "environment variable, to keep it out of the shell history)",
     type=str,
-    default=os.environ.get("TCD_DEVICE_PASSWORD"),
-    required=os.environ.get("TCD_DEVICE_PASSWORD") is None
+    default=os.environ.get("PDEV_DEVICE_PASSWORD", os.environ.get("TCD_DEVICE_PASSWORD")),
+    required=(os.environ.get("PDEV_DEVICE_PASSWORD") is None
+              and os.environ.get("TCD_DEVICE_PASSWORD") is None)
 )
 connect_scan_cli.set_defaults(func=_connect)
 # ---------------------------------------------------------------------- CONNECT
@@ -933,6 +936,6 @@ except KeyboardInterrupt:
 except subprocess.CalledProcessError as _err:
     # the sub script already reported its own error message, so just
     # forward the exit code unless the user asked for the full stack
-    if _TDC_DEBUG_STACK:
+    if _PDEV_DEBUG_STACK or _TDC_DEBUG_STACK:
         raise
     sys.exit(_err.returncode)

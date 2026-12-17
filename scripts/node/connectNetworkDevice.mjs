@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 async function main() {
     // fetch network devices from the file
     const nets = JSON.parse(
-        fs.readFileSync(`${process.env.HOME}/.tcd/scan.json`, "utf8")
+        fs.readFileSync(`${process.env.HOME}/.phobos-dev/scan.json`, "utf8")
     );
 
     // connect to the arg1 device
@@ -19,9 +19,9 @@ async function main() {
             // disable console.log
             const _clTmp = console.log;
             console.log = function() {
-                // write to the /home/user/.tcd/connect.log
+                // write to the /home/user/.phobos-dev/connect.log
                 fs.appendFileSync(
-                    `${process.env.HOME}/.tcd/connect.log`,
+                    `${process.env.HOME}/.phobos-dev/connect.log`,
                     `${JSON.stringify(arguments)}\n`
                 );
             };
@@ -38,9 +38,9 @@ async function main() {
 
             // dump to file
             let _devsConnected = [];
-            if (fs.existsSync(`${process.env.HOME}/.tcd/connected.json`)) {
+            if (fs.existsSync(`${process.env.HOME}/.phobos-dev/connected.json`)) {
                 _devsConnected = JSON.parse(
-                    fs.readFileSync(`${process.env.HOME}/.tcd/connected.json`, "utf8")
+                    fs.readFileSync(`${process.env.HOME}/.phobos-dev/connected.json`, "utf8")
                 );
             }
 
@@ -49,7 +49,7 @@ async function main() {
             _devsConnected.push(_devJson);
 
             fs.writeFileSync(
-                `${process.env.HOME}/.tcd/connected.json`,
+                `${process.env.HOME}/.phobos-dev/connected.json`,
                 JSON.stringify(_devsConnected, null, 4)
             );
 
