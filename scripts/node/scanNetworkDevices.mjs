@@ -9,7 +9,7 @@ const SCAN_FILE = `${process.env.HOME}/.phobos-dev/scan.json`;
 // at <server>/aqui (only the ones opened from this machine's address).
 // PHOBOS_WEB_URL picks the server (a URL, or a host name taken as https);
 // PHOBOS_WEB_URL=0 turns it off
-const WEB_SERVER = process.env.PHOBOS_WEB_URL ?? "phobos.dev.br";
+const WEB_SERVER = process.env.PHOBOS_WEB_URL ?? "https://phobos.dev.br:9292";
 const SCAN_MS = 30000;
 
 // devices found so far, so the user can stop the scan at any time and still
