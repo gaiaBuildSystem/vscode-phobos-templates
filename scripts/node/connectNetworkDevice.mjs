@@ -30,7 +30,10 @@ async function main() {
                 net,
                 args[1], // login
                 args[2], // password
-                args[3]  // host ip
+                args[3], // host ip
+                // the scan's port: 22 on a board, the web server's port for
+                // a browser tab (connected.json keeps it for ssh -p)
+                net.SshPort ?? 22
             );
 
             // enable console.log

@@ -5,6 +5,13 @@ import { writeFile } from "fs/promises";
 
 const SCAN_FILE = `${process.env.HOME}/.phobos-dev/scan.json`;
 
+// PhobOS in a browser tab can't broadcast, so its web server lists the tabs
+// at <server>/aqui (only the ones opened from this machine's address).
+// PHOBOS_WEB_URL picks the server (a URL, or a host name taken as https);
+// PHOBOS_WEB_URL=0 turns it off
+const WEB_SERVER = process.env.PHOBOS_WEB_URL ?? "phobos.dev.br";
+const SCAN_MS = 30000;
+
 // devices found so far, so the user can stop the scan at any time and still
 // get what was already listed
 const found = [];
@@ -58,8 +65,11 @@ async function main() {
 
     listenForStop();
 
-    // show the devices found in async mode
-    const nets = await DeviceDetection.GetPhobOSDevices((dev) => {
+    // show the devices found in async mode, from the LAN broadcasts and from
+    // the web server at once; a device is its address and ssh port (the
+    // browser tabs of one server share the address)
+    const onFound = (dev) => {
+        if (found.some((d) => d.Ip === dev.Ip && d.SshPort === dev.SshPort)) return;
         found.push(dev);
 
         // the wait animation keeps redrawing the line where the cursor is,
@@ -71,12 +81,20 @@ async function main() {
             `${"\n".repeat(down)}\r\x1b[2K\t\t ${ix} ➡️  ${dev.Description}\x1b[${down}A\r`
         );
         ix++;
-    });
+    };
+
+    // a failure of one side must not lose the other side's devices
+    await Promise.all([
+        DeviceDetection.GetPhobOSDevices(onFound, SCAN_MS).catch(() => []),
+        WEB_SERVER === "" || WEB_SERVER === "0"
+            ? []
+            : DeviceDetection.GetPhobOSWebDevices(WEB_SERVER, onFound, SCAN_MS).catch(() => [])
+    ]);
 
     // enable console.log
     console.log = _clTmp;
 
-    await finish(nets);
+    await finish(found);
 }
 
 main();
